@@ -190,6 +190,13 @@
           "limit": { "context": 32768, "output": 8192 }
         },
 
+        "glm-4.7-flash": {
+          "name": "GLM-4.7-Flash 30B-A3B (thinking, 64K)",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": { "context": 65536, "output": 32768 }
+        },
+
         // --- Long-Context Experiments ---
         "x-qwen36-512k": {
           "name": "Qwen3.6 35B 512K (experiment, 512K)",

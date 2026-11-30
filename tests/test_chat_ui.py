@@ -7,7 +7,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from gateway import chat_ui
+from gateway import chat_ui, common
 
 REG = {"qwen": {"ctx": 262144, "tags": ["vision"]}, "small": {"ctx": 32768}, "img": {"runtime": "diffusers", "kind": "image"},
        "alias": {"alias_of": "qwen"}}
@@ -147,3 +147,12 @@ def test_stream_events_cover_a_fresh_connection_a_change_and_a_new_model():
     # a model the page has never heard of: reload the list first, then send every status with it
     assert chat_ui.stream_events({"a": "loaded"}, ["a"], rows(("a", "loaded"), ("c", "loaded"))) == [
         ("models_reload", None, None), ("status_change", "a", "loaded"), ("status_change", "c", "loaded")]
+
+
+def test_the_shipped_registry_reaches_the_picker_as_an_unloaded_model():
+    """GLM-4.7-Flash is a registry entry like any other: the picker offers it before anything is loaded."""
+    r = fake_relay([])
+    r._registry = common.load_models
+    data = {m["id"]: m for m in client(r).get("/chat-ui/v1/models").json()["data"]}
+    row = data["glm-4.7-flash"]
+    assert row["status"]["value"] == "unloaded" and row["context_length"] == 65536

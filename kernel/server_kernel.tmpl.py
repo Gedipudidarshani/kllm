@@ -4455,6 +4455,43 @@ def _download_watch(srv):
         if total and done >= total:
             return
 
+def _spawn_llama(args):
+    """Start llama-server with its log in /kaggle/working and a download-progress watcher."""
+    srvlog = open("/kaggle/working/llama-server.log", "w")
+    srv = subprocess.Popen(args, stdout=srvlog, stderr=subprocess.STDOUT)
+    threading.Thread(target=_download_watch, args=(srv,), daemon=True).start()
+    return srv
+
+
+def _server_tail(lines=25):
+    try:
+        return "".join(open("/kaggle/working/llama-server.log").readlines()[-lines:])
+    except Exception:
+        return ""
+
+
+def _sm_layer_fallback(args, log_tail):
+    """Args with a layer split if llama-server refused tensor split for this architecture, else None.
+
+    MLA models (deepseek2: GLM-4.7-Flash, DeepSeek-V3...) have no LLAMA_SPLIT_MODE_TENSOR
+    implementation, so `-sm tensor` aborts the load seconds after the weights are in place.
+    Layer split is the mode every manual llama-server run uses and always works there."""
+    low = (log_tail or "").lower()
+    if "split_mode_tensor not implemented" not in low and \
+            not ("split mode tensor" in low and "not implemented" in low):
+        return None
+    out, swapped = [], False
+    i = 0
+    while i < len(args):
+        a = str(args[i])
+        if a in ("-sm", "--split-mode") and i + 1 < len(args) and str(args[i + 1]).lower() == "tensor":
+            out += [args[i], "layer"]; swapped = True; i += 2; continue
+        if a.lower() in ("--split-mode=tensor", "-sm=tensor"):
+            out.append(a.split("=")[0] + "=layer"); swapped = True; i += 1; continue
+        out.append(args[i]); i += 1
+    return out if swapped else None
+
+
 def start_llama(server_bin):
     """Launch llama-server on LLAMA_PORT, wait until healthy, warm it up. Returns its Popen."""
     args = [server_bin,
@@ -4503,15 +4540,30 @@ def start_llama(server_bin):
 
     log("launching llama-server:", " ".join(args))
     ntfy("downloading", note="llama-server fetching model via -hf (first run only)")
-    srvlog = open("/kaggle/working/llama-server.log", "w")
-    srv = subprocess.Popen(args, stdout=srvlog, stderr=subprocess.STDOUT)
-    threading.Thread(target=_download_watch, args=(srv,), daemon=True).start()
+    srv = _spawn_llama(args)
 
     # Model download + load can take several minutes; give it a wide window.
-    if not wait_health(LLAMA_PORT, timeout=1800, proc=srv):
-        tail = ""
-        try: tail = "".join(open("/kaggle/working/llama-server.log").readlines()[-25:])
-        except Exception: pass
+    healthy = wait_health(LLAMA_PORT, timeout=1800, proc=srv)
+    if not healthy:
+        tail = _server_tail(lines=80)
+        retry = _sm_layer_fallback(args, tail)
+        if retry:
+            # MLA architectures (deepseek2: GLM-4.7-Flash, DeepSeek-V3...) have no tensor-split
+            # implementation: llama.cpp aborts the load ~2 s in even though the download and the
+            # weights are fine. Layer split is what a manual llama-server run uses, so retry once.
+            log("tensor split unsupported for this architecture; retrying with -sm layer")
+            ntfy("warning", stage="split_mode", note="tensor split unsupported; retrying with layer split")
+            try:
+                srv.kill(); srv.wait(timeout=30)
+            except Exception:
+                pass
+            args = retry
+            log("relaunching llama-server:", " ".join(args))
+            srv = _spawn_llama(args)
+            healthy = wait_health(LLAMA_PORT, timeout=1800, proc=srv)
+            if not healthy:
+                tail = _server_tail(lines=25)      # what the retry itself said
+    if not healthy:
         ntfy("error", stage="server_health", tail=tail[-1500:])
         log("server did not become healthy; aborting"); srv.kill(); sys.exit(1)
 

@@ -440,6 +440,18 @@ models:
     desc: "experiment"
     tags: [experiment]
 
+  glm-4.7-flash:                            # GLM-4.7-Flash 30B-A3B MoE (thinking; coding + tool calls)
+    hf: unsloth/GLM-4.7-Flash-GGUF
+    quant: Q4_K_XL
+    file: GLM-4.7-Flash-UD-Q4_K_XL.gguf
+    vram_gb: 26
+    ctx: 65536                              # MLA KV ~102 KB/token: 64K f16 fits 2xT4; 128K does not load
+    args: ["--temp", "0.7", "--top-p", "1.0", "--min-p", "0.01", "--repeat-penalty", "1.0",
+           "-b", "2048", "-ub", "1024", "--cache-type-k", "f16", "--cache-type-v", "f16",
+           "-sm", "layer"]                        # MLA (deepseek2) has no tensor split: -sm tensor aborts the load
+    desc: "GLM-4.7-Flash 30B-A3B MoE (MIT, 202K native context) at unsloth UD-Q4_K_XL - thinking, strong coding and tool calling; 64K context with f16 KV on 2x T4."
+    tags: [thinking, long-context, coding, moe, unverified]
+
   # ---- image / video (diffusers). UNVERIFIED: repos and sizes checked on HF, never launched on kllm. ----
   sdxl-turbo:
     runtime: diffusers
