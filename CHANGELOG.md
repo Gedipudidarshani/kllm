@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.6 (2026-12-03)
+
+- `kllm connect` sets up Qwen Code: it adds a `kllm` provider to `~/.qwen/settings.json`, selects it, and puts the
+  key in `~/.qwen/.env`. Undo restores both files.
+- New model: GLM-4.7-Flash, with a layer split across both T4s and a tensor-split fallback (thanks @d-kavinraja).
+- Chat UI: the model picker keeps showing the model that is actually running (thanks @d-kavinraja).
+- `kllm serve` prints a startup banner. A console that can't render it no longer stops the relay.
+- Fix: vision replies now carry the model name the client asked for, so clients that check it stop rejecting them.
+- README and site: a real Claude Code session on kllm up top, install in three lines, a comparison with running
+  llama.cpp in a notebook yourself, and the Agents workspace.
+
 ## 0.3.5 (2026-11-19)
 
 - Fix: valid `KGAT_` tokens were rejected on clean installs because `kaggle` 2.2.5 imports `six` without declaring it,
