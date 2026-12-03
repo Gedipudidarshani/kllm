@@ -1,9 +1,13 @@
 name: tests
 
+# Changes that only touch the README, the landing page or images skip the test matrix (docs/PYPI.md still runs:
+# the package job builds it into the wheel).
 on:
   push:
     branches: [main]
+    paths-ignore: ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "site/**", "docs/assets/**"]
   pull_request:
+    paths-ignore: ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "site/**", "docs/assets/**"]
 
 jobs:
   test:
