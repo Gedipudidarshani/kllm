@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/kllm-demo.gif" alt="kllm demo: Qwen3.8-27B answers through kllm at real speed, a Kaggle notebook nears its 12-hour cap, kllm starts the next notebook and moves the session, the kllm panel, and six weeks of usage numbers" width="100%">
+  <img src="docs/assets/kllm-demo.gif" alt="A real Claude Code session on kllm: Qwen3.8-27B on Kaggle's free T4s reads a small repo, adds a --pending flag and a test, and runs pytest (2 passed)" width="100%">
 </p>
-<p align="center"><sub>Real output, recorded through kllm: first token in 2.1 s, then the answer at the speed it streamed.</sub></p>
+<p align="center"><sub>A real Claude Code session through kllm, replayed from its log at 9× speed: 95 s, 8 turns, tests pass. No local GPU.</sub></p>
 
 ```bash
 pipx install kllm-gateway   # or: uv tool install kllm-gateway, or the one-line installers below
