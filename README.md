@@ -15,7 +15,7 @@
 <p align="center">
   <img src="docs/assets/kllm-demo.gif" alt="A real Claude Code session on kllm: Qwen3.8-27B on Kaggle's free T4s reads a small repo, adds a --pending flag and a test, and runs pytest (2 passed)" width="100%">
 </p>
-<p align="center"><sub>A real Claude Code session through kllm, replayed from its log at 9Ã— speed: 95 s, 8 turns, tests pass. No local GPU.</sub></p>
+<p align="center"><sub>A real Claude Code session through kllm, replayed from its log at 9× speed: 95 s, 8 turns, tests pass. No local GPU.</sub></p>
 
 ```bash
 pipx install kllm-gateway   # or: uv tool install kllm-gateway, or the one-line installers below
@@ -29,7 +29,7 @@ claude-kllm                 # Claude Code on a free 27B to 35B model, with its r
 | **Sessions past the 12-hour cap** | A successor notebook starts early; your conversation moves with its prompt cache warm. |
 | **Claude Code, opencode, Qwen Code, Codex** | OpenAI and Anthropic APIs on `127.0.0.1:8080`, and one-click setup for each tool. |
 | **A team of agents** | The Agents workspace runs harnesses in git worktrees, with checkpoints, approvals and guardrails. |
-| **256K context on 2Ã— T4** | Qwen3.6-35B at 70 tok/s short, 43 tok/s at 209K. 46 models in the library, any GGUF from Hugging Face. |
+| **256K context on 2× T4** | Qwen3.6-35B at 70 tok/s short, 43 tok/s at 209K. 46 models in the library, any GGUF from Hugging Face. |
 | **Measured, not promised** | 15,481 real requests over six weeks, 98.95% succeeded, 89.8% of prompt tokens from cache. |
 
 **kllm runs open-weight LLMs on Kaggle's free GPUs and gives your coding tools a local API for them.**
@@ -318,6 +318,6 @@ context. Nothing ran on your laptop but a 55 MB relay.
 Issues and pull requests are welcome. Run the tests with `pip install -e ".[dev]"` and `python -m pytest`.
 They never contact Kaggle, GitHub or ntfy, and never touch your home directory.
 
-If kllm saves you a GPU or an API bill, a â­ helps other people find it.
+If kllm saves you a GPU or an API bill, a ⭐ helps other people find it.
 
-Â© 2026 SANTHAN-KUMAR. Released under the [MIT license](LICENSE).
+© 2026 SANTHAN-KUMAR. Released under the [MIT license](LICENSE).

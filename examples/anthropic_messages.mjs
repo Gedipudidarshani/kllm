@@ -25,7 +25,6 @@ const stream = client.messages.stream({
   max_tokens: 256,
   messages: [{ role: "user", content: "Give 3 short tips for writing clean git commits." }],
 });
-for await (const text of stream.text_stream) {
-  process.stdout.write(text);
-}
+stream.on("text", (text) => process.stdout.write(text));
+await stream.finalMessage();
 console.log();
