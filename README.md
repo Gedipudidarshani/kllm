@@ -190,6 +190,8 @@ reply = client.chat.completions.create(
 print(reply.choices[0].message.content)
 ```
 
+For complete Python and Node.js examples using both the OpenAI and Anthropic SDKs (including streaming), see [`examples/`](examples/README.md).
+
 Other devices on your network, or a public URL, can use the same API with the gateway key shown in the
 panel's Settings. See [Configuration](docs/configuration.md).
 
